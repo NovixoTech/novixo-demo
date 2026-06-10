@@ -4,988 +4,616 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Novixo Engine — Live Demo</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet" />
   <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-    :root {
-      --bg:        #050508;
-      --surface:   #0d0d14;
-      --border:    #1a1a2e;
-      --accent:    #00f5a0;
-      --accent2:   #00c3ff;
-      --warn:      #ff6b35;
-      --danger:    #ff3366;
-      --text:      #e8e8f0;
-      --muted:     #5a5a7a;
-      --stable:    #00f5a0;
-      --degraded:  #ffd700;
-      --unstable:  #ff6b35;
-      --offline:   #ff3366;
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{
+      --bg:#050508;--surface:#0d0d14;--border:#1a1a2e;
+      --accent:#00f5a0;--accent2:#00c3ff;--warn:#ff6b35;--danger:#ff3366;
+      --text:#e8e8f0;--muted:#5a5a7a;
+      --stable:#00f5a0;--degraded:#ffd700;--unstable:#ff6b35;--offline:#ff3366;
     }
-
-    html { scroll-behavior: smooth; }
-
-    body {
-      background: var(--bg);
-      color: var(--text);
-      font-family: 'Syne', sans-serif;
-      min-height: 100vh;
-      overflow-x: hidden;
-    }
-
-    /* ── Grid background ── */
-    body::before {
-      content: '';
-      position: fixed;
-      inset: 0;
-      background-image:
-        linear-gradient(rgba(0,245,160,0.03) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(0,245,160,0.03) 1px, transparent 1px);
-      background-size: 40px 40px;
-      pointer-events: none;
-      z-index: 0;
-    }
-
-    /* ── Glow orbs ── */
-    .orb {
-      position: fixed;
-      border-radius: 50%;
-      filter: blur(120px);
-      pointer-events: none;
-      z-index: 0;
-      opacity: 0.15;
-    }
-    .orb-1 { width: 500px; height: 500px; background: var(--accent); top: -200px; right: -100px; animation: float1 8s ease-in-out infinite; }
-    .orb-2 { width: 400px; height: 400px; background: var(--accent2); bottom: -150px; left: -100px; animation: float2 10s ease-in-out infinite; }
-
-    @keyframes float1 { 0%,100% { transform: translate(0,0); } 50% { transform: translate(-30px, 40px); } }
-    @keyframes float2 { 0%,100% { transform: translate(0,0); } 50% { transform: translate(40px,-30px); } }
-
-    /* ── Layout ── */
-    .container { max-width: 960px; margin: 0 auto; padding: 0 24px; position: relative; z-index: 1; }
-
-    /* ── Header ── */
-    header {
-      padding: 48px 0 32px;
-      text-align: center;
-      animation: fadeDown 0.8s ease both;
-    }
-
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: rgba(0,245,160,0.08);
-      border: 1px solid rgba(0,245,160,0.2);
-      border-radius: 100px;
-      padding: 6px 16px;
-      font-family: 'Space Mono', monospace;
-      font-size: 12px;
-      color: var(--accent);
-      margin-bottom: 24px;
-      letter-spacing: 0.05em;
-    }
-
-    .badge::before {
-      content: '';
-      width: 6px; height: 6px;
-      background: var(--accent);
-      border-radius: 50%;
-      animation: pulse 2s ease infinite;
-    }
-
-    @keyframes pulse { 0%,100% { opacity:1; transform:scale(1); } 50% { opacity:0.4; transform:scale(0.8); } }
-
-    h1 {
-      font-size: clamp(36px, 6vw, 72px);
-      font-weight: 800;
-      line-height: 1.05;
-      letter-spacing: -0.02em;
-      background: linear-gradient(135deg, #fff 0%, var(--accent) 50%, var(--accent2) 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-      margin-bottom: 16px;
-    }
-
-    .subtitle {
-      font-size: 18px;
-      color: var(--muted);
-      max-width: 500px;
-      margin: 0 auto 32px;
-      line-height: 1.6;
-    }
-
-    .install-bar {
-      display: inline-flex;
-      align-items: center;
-      gap: 12px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px 20px;
-      font-family: 'Space Mono', monospace;
-      font-size: 14px;
-      color: var(--accent);
-    }
-
-    .install-bar span { color: var(--muted); }
-
-    .copy-install {
-      background: none;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      color: var(--muted);
-      padding: 4px 10px;
-      font-size: 11px;
-      cursor: pointer;
-      font-family: 'Space Mono', monospace;
-      transition: all 0.2s;
-    }
-
-    .copy-install:hover { border-color: var(--accent); color: var(--accent); }
-
-    /* ── Scenario selector ── */
-    .section-title {
-      font-size: 13px;
-      font-weight: 700;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--muted);
-      margin-bottom: 16px;
-    }
-
-    .scenarios {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
-      margin: 48px 0 24px;
-      animation: fadeUp 0.8s 0.2s ease both;
-    }
-
-    @media (max-width: 600px) { .scenarios { grid-template-columns: 1fr; } }
-
-    .scenario-btn {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 20px;
-      cursor: pointer;
-      text-align: left;
-      transition: all 0.25s;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .scenario-btn::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(135deg, var(--accent), var(--accent2));
-      opacity: 0;
-      transition: opacity 0.25s;
-    }
-
-    .scenario-btn:hover::before,
-    .scenario-btn.active::before { opacity: 0.05; }
-    .scenario-btn.active { border-color: var(--accent); }
-
-    .scenario-btn .icon { font-size: 28px; margin-bottom: 10px; display: block; }
-    .scenario-btn .name { font-size: 15px; font-weight: 700; color: var(--text); display: block; margin-bottom: 4px; }
-    .scenario-btn .desc { font-size: 12px; color: var(--muted); line-height: 1.5; }
-
-    /* ── Demo panel ── */
-    .demo-panel {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      overflow: hidden;
-      margin-bottom: 24px;
-      animation: fadeUp 0.8s 0.3s ease both;
-    }
-
-    .panel-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 16px 20px;
-      border-bottom: 1px solid var(--border);
-      background: rgba(255,255,255,0.02);
-    }
-
-    .panel-dots { display: flex; gap: 6px; }
-    .dot { width: 10px; height: 10px; border-radius: 50%; }
-    .dot-r { background: #ff5f57; }
-    .dot-y { background: #febc2e; }
-    .dot-g { background: #28c840; }
-
-    .panel-title {
-      font-family: 'Space Mono', monospace;
-      font-size: 12px;
-      color: var(--muted);
-    }
-
-    .panel-actions { display: flex; gap: 8px; }
-
-    /* ── Network state bar ── */
-    .network-bar {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 12px 20px;
-      border-bottom: 1px solid var(--border);
-      background: rgba(0,0,0,0.2);
-      flex-wrap: wrap;
-    }
-
-    .network-label {
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--muted);
-      margin-right: 8px;
-    }
-
-    .state-btn {
-      padding: 5px 14px;
-      border-radius: 100px;
-      border: 1px solid transparent;
-      font-size: 11px;
-      font-weight: 700;
-      font-family: 'Space Mono', monospace;
-      cursor: pointer;
-      transition: all 0.2s;
-      letter-spacing: 0.05em;
-    }
-
-    .state-btn[data-state="STABLE"]   { border-color: var(--stable);   color: var(--stable);   background: rgba(0,245,160,0.08); }
-    .state-btn[data-state="DEGRADED"] { border-color: var(--degraded); color: var(--degraded); background: rgba(255,215,0,0.08); }
-    .state-btn[data-state="UNSTABLE"] { border-color: var(--unstable); color: var(--unstable); background: rgba(255,107,53,0.08); }
-    .state-btn[data-state="OFFLINE"]  { border-color: var(--offline);  color: var(--offline);  background: rgba(255,51,102,0.08); }
-    .state-btn.active { opacity: 1; }
-    .state-btn:not(.active) { opacity: 0.35; }
-    .state-btn:hover { opacity: 0.8; }
-
-    /* ── Output terminal ── */
-    .terminal {
-      padding: 20px;
-      font-family: 'Space Mono', monospace;
-      font-size: 12px;
-      line-height: 1.8;
-      min-height: 280px;
-      max-height: 380px;
-      overflow-y: auto;
-      background: rgba(0,0,0,0.3);
-    }
-
-    .terminal::-webkit-scrollbar { width: 4px; }
-    .terminal::-webkit-scrollbar-track { background: transparent; }
-    .terminal::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
-
-    .log-line {
-      display: flex;
-      gap: 12px;
-      align-items: flex-start;
-      animation: logIn 0.3s ease both;
-      padding: 2px 0;
-    }
-
-    @keyframes logIn {
-      from { opacity: 0; transform: translateX(-8px); }
-      to   { opacity: 1; transform: translateX(0); }
-    }
-
-    .log-time { color: var(--muted); flex-shrink: 0; }
-    .log-tag  { flex-shrink: 0; padding: 1px 8px; border-radius: 4px; font-size: 10px; font-weight: 700; }
-
-    .tag-info    { background: rgba(0,195,255,0.15); color: var(--accent2); }
-    .tag-success { background: rgba(0,245,160,0.15); color: var(--accent); }
-    .tag-warn    { background: rgba(255,215,0,0.15);  color: var(--degraded); }
-    .tag-error   { background: rgba(255,51,102,0.15); color: var(--danger); }
-    .tag-queue   { background: rgba(255,107,53,0.15); color: var(--unstable); }
-
-    .log-msg { color: var(--text); flex: 1; word-break: break-word; }
-
-    /* ── Queue visualizer ── */
-    .queue-viz {
-      padding: 16px 20px;
-      border-top: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .queue-label {
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--muted);
-    }
-
-    .queue-items { display: flex; gap: 6px; flex-wrap: wrap; }
-
-    .queue-item {
-      padding: 4px 12px;
-      border-radius: 100px;
-      font-size: 10px;
-      font-weight: 700;
-      font-family: 'Space Mono', monospace;
-      animation: itemIn 0.3s ease both;
-      transition: all 0.3s;
-    }
-
-    @keyframes itemIn {
-      from { opacity: 0; transform: scale(0.7); }
-      to   { opacity: 1; transform: scale(1); }
-    }
-
-    .item-high   { background: rgba(255,51,102,0.2);  color: var(--danger);   border: 1px solid rgba(255,51,102,0.3); }
-    .item-medium { background: rgba(0,195,255,0.2);   color: var(--accent2);  border: 1px solid rgba(0,195,255,0.3); }
-    .item-low    { background: rgba(0,245,160,0.2);   color: var(--accent);   border: 1px solid rgba(0,245,160,0.3); }
-    .item-synced { background: rgba(255,255,255,0.05); color: var(--muted);   border: 1px solid var(--border); text-decoration: line-through; }
-
-    .queue-empty { font-size: 11px; color: var(--muted); font-family: 'Space Mono', monospace; }
-
-    /* ── Panel footer ── */
-    .panel-footer {
-      display: flex;
-      gap: 10px;
-      padding: 16px 20px;
-      border-top: 1px solid var(--border);
-      background: rgba(0,0,0,0.2);
-      flex-wrap: wrap;
-    }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 10px 20px;
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: 700;
-      font-family: 'Syne', sans-serif;
-      cursor: pointer;
-      transition: all 0.2s;
-      border: none;
-      letter-spacing: 0.02em;
-    }
-
-    .btn-primary {
-      background: linear-gradient(135deg, var(--accent), var(--accent2));
-      color: #000;
-    }
-    .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(0,245,160,0.3); }
-    .btn-primary:active { transform: translateY(0); }
-    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
-
-    .btn-secondary {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--text);
-    }
-    .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
-
-    .btn-ghost {
-      background: transparent;
-      border: 1px solid var(--border);
-      color: var(--muted);
-    }
-    .btn-ghost:hover { border-color: var(--muted); color: var(--text); }
-
-    /* ── API section ── */
-    .api-section {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      overflow: hidden;
-      margin-bottom: 24px;
-      animation: fadeUp 0.8s 0.4s ease both;
-    }
-
-    .api-header {
-      padding: 16px 20px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .api-method {
-      background: rgba(0,245,160,0.15);
-      color: var(--accent);
-      font-family: 'Space Mono', monospace;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 6px;
-      border: 1px solid rgba(0,245,160,0.2);
-    }
-
-    .api-url {
-      font-family: 'Space Mono', monospace;
-      font-size: 13px;
-      color: var(--text);
-      flex: 1;
-    }
-
-    .api-body {
-      padding: 20px;
-    }
-
-    .code-block {
-      background: rgba(0,0,0,0.4);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 16px;
-      font-family: 'Space Mono', monospace;
-      font-size: 12px;
-      color: var(--text);
-      line-height: 1.7;
-      position: relative;
-      white-space: pre-wrap;
-      word-break: break-all;
-    }
-
-    .copy-btn {
-      position: absolute;
-      top: 8px;
-      right: 8px;
-      background: var(--border);
-      border: none;
-      border-radius: 6px;
-      color: var(--muted);
-      padding: 4px 10px;
-      font-size: 11px;
-      font-family: 'Space Mono', monospace;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-
-    .copy-btn:hover { background: var(--accent); color: #000; }
-    .copy-btn.copied { background: var(--accent); color: #000; }
-
-    /* ── Stats row ── */
-    .stats-row {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
-      margin-bottom: 24px;
-      animation: fadeUp 0.8s 0.5s ease both;
-    }
-
-    @media (max-width: 500px) { .stats-row { grid-template-columns: 1fr; } }
-
-    .stat-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 20px;
-      text-align: center;
-    }
-
-    .stat-value {
-      font-size: 36px;
-      font-weight: 800;
-      background: linear-gradient(135deg, var(--accent), var(--accent2));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-      display: block;
-      margin-bottom: 4px;
-    }
-
-    .stat-label { font-size: 12px; color: var(--muted); }
-
-    /* ── Network indicator ── */
-    .network-indicator {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-family: 'Space Mono', monospace;
-      font-size: 12px;
-      padding: 8px 16px;
-      border-radius: 100px;
-      border: 1px solid;
-      transition: all 0.4s;
-    }
-
-    .network-indicator::before {
-      content: '';
-      width: 8px; height: 8px;
-      border-radius: 50%;
-      animation: pulse 1.5s ease infinite;
-    }
-
-    .net-STABLE   { border-color: var(--stable);   color: var(--stable);   background: rgba(0,245,160,0.08); }
-    .net-STABLE::before   { background: var(--stable); }
-    .net-DEGRADED { border-color: var(--degraded); color: var(--degraded); background: rgba(255,215,0,0.08); }
-    .net-DEGRADED::before { background: var(--degraded); }
-    .net-UNSTABLE { border-color: var(--unstable); color: var(--unstable); background: rgba(255,107,53,0.08); }
-    .net-UNSTABLE::before { background: var(--unstable); }
-    .net-OFFLINE  { border-color: var(--offline);  color: var(--offline);  background: rgba(255,51,102,0.08); }
-    .net-OFFLINE::before  { background: var(--offline); }
-
-    /* ── Footer ── */
-    footer {
-      text-align: center;
-      padding: 40px 0;
-      color: var(--muted);
-      font-size: 13px;
-      border-top: 1px solid var(--border);
-      margin-top: 40px;
-    }
-
-    footer a { color: var(--accent); text-decoration: none; }
-    footer a:hover { text-decoration: underline; }
-
-    /* ── Animations ── */
-    @keyframes fadeDown {
-      from { opacity: 0; transform: translateY(-20px); }
-      to   { opacity: 1; transform: translateY(0); }
-    }
-
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(20px); }
-      to   { opacity: 1; transform: translateY(0); }
-    }
-
-    /* ── Running state ── */
-    .btn-primary.running {
-      background: linear-gradient(135deg, #333, #444);
-      color: var(--muted);
-      cursor: not-allowed;
-    }
-
-    .spinner {
-      width: 14px; height: 14px;
-      border: 2px solid rgba(0,0,0,0.3);
-      border-top-color: #000;
-      border-radius: 50%;
-      animation: spin 0.6s linear infinite;
-    }
-
-    @keyframes spin { to { transform: rotate(360deg); } }
+    html{scroll-behavior:smooth}
+    body{background:var(--bg);color:var(--text);font-family:'Syne',sans-serif;min-height:100vh;overflow-x:hidden}
+    body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(0,245,160,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0,245,160,0.03) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0}
+    .orb{position:fixed;border-radius:50%;filter:blur(120px);pointer-events:none;z-index:0;opacity:0.12}
+    .orb-1{width:500px;height:500px;background:var(--accent);top:-200px;right:-100px;animation:float1 8s ease-in-out infinite}
+    .orb-2{width:400px;height:400px;background:var(--accent2);bottom:-150px;left:-100px;animation:float2 10s ease-in-out infinite}
+    @keyframes float1{0%,100%{transform:translate(0,0)}50%{transform:translate(-30px,40px)}}
+    @keyframes float2{0%,100%{transform:translate(0,0)}50%{transform:translate(40px,-30px)}}
+    .container{max-width:980px;margin:0 auto;padding:0 20px;position:relative;z-index:1}
+    header{padding:48px 0 32px;text-align:center;animation:fadeDown 0.8s ease both}
+    .badge{display:inline-flex;align-items:center;gap:8px;background:rgba(0,245,160,0.08);border:1px solid rgba(0,245,160,0.2);border-radius:100px;padding:6px 16px;font-family:'Space Mono',monospace;font-size:12px;color:var(--accent);margin-bottom:24px;letter-spacing:0.05em}
+    .badge::before{content:'';width:6px;height:6px;background:var(--accent);border-radius:50%;animation:pulse 2s ease infinite}
+    @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.4;transform:scale(0.8)}}
+    h1{font-size:clamp(32px,6vw,68px);font-weight:800;line-height:1.05;letter-spacing:-0.02em;background:linear-gradient(135deg,#fff 0%,var(--accent) 50%,var(--accent2) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:16px}
+    .subtitle{font-size:17px;color:var(--muted);max-width:500px;margin:0 auto 32px;line-height:1.6}
+    .install-bar{display:inline-flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 20px;font-family:'Space Mono',monospace;font-size:13px;color:var(--accent)}
+    .install-bar span{color:var(--muted)}
+    .copy-install{background:none;border:1px solid var(--border);border-radius:6px;color:var(--muted);padding:4px 10px;font-size:11px;cursor:pointer;font-family:'Space Mono',monospace;transition:all 0.2s}
+    .copy-install:hover{border-color:var(--accent);color:var(--accent)}
+    .section-label{font-size:12px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);margin-bottom:14px}
+    .stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:40px 0 32px;animation:fadeUp 0.8s 0.1s ease both}
+    @media(max-width:600px){.stats-row{grid-template-columns:repeat(2,1fr)}}
+    .stat-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;text-align:center}
+    .stat-value{font-size:30px;font-weight:800;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;display:block;margin-bottom:4px}
+    .stat-label{font-size:11px;color:var(--muted)}
+    .scenarios{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:0 0 20px;animation:fadeUp 0.8s 0.2s ease both}
+    @media(max-width:700px){.scenarios{grid-template-columns:repeat(2,1fr)}}
+    .scenario-btn{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px 14px;cursor:pointer;text-align:left;transition:all 0.25s;position:relative;overflow:hidden}
+    .scenario-btn.active{border-color:var(--accent);background:rgba(0,245,160,0.04)}
+    .scenario-btn:hover{border-color:rgba(0,245,160,0.4)}
+    .s-icon{font-size:22px;margin-bottom:8px;display:block}
+    .s-name{font-size:13px;font-weight:700;color:var(--text);display:block;margin-bottom:3px}
+    .s-desc{font-size:11px;color:var(--muted);line-height:1.4}
+    .demo-panel{background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden;margin-bottom:20px;animation:fadeUp 0.8s 0.3s ease both}
+    .panel-header{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--border);background:rgba(255,255,255,0.02)}
+    .panel-dots{display:flex;gap:6px}
+    .dot{width:10px;height:10px;border-radius:50%}
+    .dot-r{background:#ff5f57}.dot-y{background:#febc2e}.dot-g{background:#28c840}
+    .panel-title{font-family:'Space Mono',monospace;font-size:11px;color:var(--muted)}
+    .net-badge{display:inline-flex;align-items:center;gap:6px;font-family:'Space Mono',monospace;font-size:11px;padding:5px 12px;border-radius:100px;border:1px solid;transition:all 0.4s}
+    .net-badge::before{content:'';width:6px;height:6px;border-radius:50%;animation:pulse 1.5s ease infinite}
+    .nb-STABLE{border-color:var(--stable);color:var(--stable);background:rgba(0,245,160,0.08)}.nb-STABLE::before{background:var(--stable)}
+    .nb-DEGRADED{border-color:var(--degraded);color:var(--degraded);background:rgba(255,215,0,0.08)}.nb-DEGRADED::before{background:var(--degraded)}
+    .nb-UNSTABLE{border-color:var(--unstable);color:var(--unstable);background:rgba(255,107,53,0.08)}.nb-UNSTABLE::before{background:var(--unstable)}
+    .nb-OFFLINE{border-color:var(--offline);color:var(--offline);background:rgba(255,51,102,0.08)}.nb-OFFLINE::before{background:var(--offline)}
+    .network-bar{display:flex;align-items:center;gap:8px;padding:10px 18px;border-bottom:1px solid var(--border);background:rgba(0,0,0,0.2);flex-wrap:wrap}
+    .net-label{font-size:11px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);margin-right:4px}
+    .state-btn{padding:4px 12px;border-radius:100px;border:1px solid transparent;font-size:11px;font-weight:700;font-family:'Space Mono',monospace;cursor:pointer;transition:all 0.2s}
+    .state-btn[data-s="STABLE"]{border-color:var(--stable);color:var(--stable);background:rgba(0,245,160,0.08)}
+    .state-btn[data-s="DEGRADED"]{border-color:var(--degraded);color:var(--degraded);background:rgba(255,215,0,0.08)}
+    .state-btn[data-s="UNSTABLE"]{border-color:var(--unstable);color:var(--unstable);background:rgba(255,107,53,0.08)}
+    .state-btn[data-s="OFFLINE"]{border-color:var(--offline);color:var(--offline);background:rgba(255,51,102,0.08)}
+    .state-btn.active{opacity:1}.state-btn:not(.active){opacity:0.35}
+    .terminal{padding:18px;font-family:'Space Mono',monospace;font-size:12px;line-height:1.8;min-height:260px;max-height:340px;overflow-y:auto;background:rgba(0,0,0,0.3)}
+    .terminal::-webkit-scrollbar{width:3px}.terminal::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+    .log-line{display:flex;gap:10px;align-items:flex-start;animation:logIn 0.3s ease both;padding:2px 0}
+    @keyframes logIn{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:translateX(0)}}
+    .log-time{color:var(--muted);flex-shrink:0;font-size:11px}
+    .log-tag{flex-shrink:0;padding:1px 7px;border-radius:4px;font-size:10px;font-weight:700}
+    .t-info{background:rgba(0,195,255,0.15);color:var(--accent2)}
+    .t-success{background:rgba(0,245,160,0.15);color:var(--accent)}
+    .t-warn{background:rgba(255,215,0,0.15);color:var(--degraded)}
+    .t-error{background:rgba(255,51,102,0.15);color:var(--danger)}
+    .t-queue{background:rgba(255,107,53,0.15);color:var(--unstable)}
+    .log-msg{color:var(--text);flex:1;word-break:break-word;font-size:12px}
+    .queue-viz{padding:12px 18px;border-top:1px solid var(--border);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+    .queue-label{font-size:11px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted)}
+    .q-items{display:flex;gap:6px;flex-wrap:wrap}
+    .q-item{padding:3px 10px;border-radius:100px;font-size:10px;font-weight:700;font-family:'Space Mono',monospace;animation:itemIn 0.3s ease both}
+    @keyframes itemIn{from{opacity:0;transform:scale(0.7)}to{opacity:1;transform:scale(1)}}
+    .qi-high{background:rgba(255,51,102,0.2);color:var(--danger);border:1px solid rgba(255,51,102,0.3)}
+    .qi-medium{background:rgba(0,195,255,0.2);color:var(--accent2);border:1px solid rgba(0,195,255,0.3)}
+    .qi-low{background:rgba(0,245,160,0.2);color:var(--accent);border:1px solid rgba(0,245,160,0.3)}
+    .qi-synced{background:rgba(255,255,255,0.05);color:var(--muted);border:1px solid var(--border);text-decoration:line-through}
+    .q-empty{font-size:11px;color:var(--muted);font-family:'Space Mono',monospace}
+    .panel-footer{display:flex;gap:8px;padding:14px 18px;border-top:1px solid var(--border);background:rgba(0,0,0,0.2);flex-wrap:wrap}
+    .btn{display:inline-flex;align-items:center;gap:8px;padding:9px 18px;border-radius:8px;font-size:13px;font-weight:700;font-family:'Syne',sans-serif;cursor:pointer;transition:all 0.2s;border:none}
+    .btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#000}
+    .btn-primary:hover{transform:translateY(-1px);box-shadow:0 8px 24px rgba(0,245,160,0.3)}
+    .btn-primary:disabled{opacity:0.5;cursor:not-allowed;transform:none}
+    .btn-secondary{background:var(--surface);border:1px solid var(--border);color:var(--text)}
+    .btn-secondary:hover{border-color:var(--accent);color:var(--accent)}
+    .btn-ghost{background:transparent;border:1px solid var(--border);color:var(--muted)}
+    .btn-ghost:hover{border-color:var(--muted);color:var(--text)}
+    .api-section{background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden;margin-bottom:20px;animation:fadeUp 0.8s 0.4s ease both}
+    .api-header{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px}
+    .api-method{background:rgba(0,245,160,0.15);color:var(--accent);font-family:'Space Mono',monospace;font-size:11px;font-weight:700;padding:4px 10px;border-radius:6px;border:1px solid rgba(0,245,160,0.2)}
+    .api-url{font-family:'Space Mono',monospace;font-size:12px;color:var(--text);flex:1}
+    .api-body{padding:18px}
+    .code-block{background:rgba(0,0,0,0.4);border:1px solid var(--border);border-radius:8px;padding:14px;font-family:'Space Mono',monospace;font-size:11px;color:var(--text);line-height:1.7;position:relative;white-space:pre-wrap;word-break:break-all;margin-bottom:14px}
+    .copy-btn{position:absolute;top:8px;right:8px;background:var(--border);border:none;border-radius:6px;color:var(--muted);padding:3px 8px;font-size:10px;font-family:'Space Mono',monospace;cursor:pointer;transition:all 0.2s}
+    .copy-btn:hover,.copy-btn.copied{background:var(--accent);color:#000}
+    .table-wrap{background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden;margin-bottom:20px;animation:fadeUp 0.8s 0.5s ease both;overflow-x:auto}
+    .ind-table{width:100%;border-collapse:collapse}
+    .ind-table th{background:rgba(0,245,160,0.08);color:var(--accent);font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;padding:12px 16px;text-align:left;border-bottom:1px solid var(--border)}
+    .ind-table td{padding:11px 16px;font-size:12px;border-bottom:1px solid rgba(26,26,46,0.5);vertical-align:top}
+    .ind-table tr:hover td{background:rgba(255,255,255,0.02)}
+    .ind-name{font-weight:700;color:var(--text)}
+    .ind-feat{color:var(--muted);font-size:11px;font-family:'Space Mono',monospace}
+    .ind-bad{color:var(--danger);font-size:11px}
+    .ind-good{color:var(--accent);font-size:11px}
+    footer{text-align:center;padding:40px 0;color:var(--muted);font-size:13px;border-top:1px solid var(--border);margin-top:40px}
+    footer a{color:var(--accent);text-decoration:none}
+    footer a:hover{text-decoration:underline}
+    @keyframes fadeDown{from{opacity:0;transform:translateY(-20px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+    .spinner{width:13px;height:13px;border:2px solid rgba(0,0,0,0.3);border-top-color:#000;border-radius:50%;animation:spin 0.6s linear infinite}
+    @keyframes spin{to{transform:rotate(360deg)}}
   </style>
 </head>
 <body>
-
 <div class="orb orb-1"></div>
 <div class="orb orb-2"></div>
-
 <div class="container">
 
-  <!-- Header -->
   <header>
     <div class="badge">v3.0.0 — Live Playground</div>
     <h1>Novixo Engine</h1>
     <p class="subtitle">The adaptive network intelligence engine. Try it live — no install needed.</p>
     <div class="install-bar">
       <span>$</span> npm install novixo-engine
-      <button class="copy-install" onclick="copyInstall(this)">copy</button>
+      <button class="copy-install" id="install-btn">copy</button>
     </div>
   </header>
 
-  <!-- Stats -->
   <div class="stats-row">
-    <div class="stat-card">
-      <span class="stat-value" id="stat-synced">0</span>
-      <span class="stat-label">Items Synced</span>
-    </div>
-    <div class="stat-card">
-      <span class="stat-value" id="stat-queued">0</span>
-      <span class="stat-label">Items Queued</span>
-    </div>
-    <div class="stat-card">
-      <span class="stat-value" id="stat-blocked">0</span>
-      <span class="stat-label">Duplicates Blocked</span>
-    </div>
+    <div class="stat-card"><span class="stat-value" id="st-synced">0</span><span class="stat-label">Items Synced</span></div>
+    <div class="stat-card"><span class="stat-value" id="st-queued">0</span><span class="stat-label">Items Queued</span></div>
+    <div class="stat-card"><span class="stat-value" id="st-blocked">0</span><span class="stat-label">Duplicates Blocked</span></div>
+    <div class="stat-card"><span class="stat-value" id="st-runs">0</span><span class="stat-label">Scenarios Run</span></div>
   </div>
 
-  <!-- Scenario selector -->
-  <div class="section-title">Choose a scenario</div>
-  <div class="scenarios">
-    <button class="scenario-btn active" onclick="selectScenario('payment', this)">
-      <span class="icon">🏦</span>
-      <span class="name">Payment on bad network</span>
-      <span class="desc">Exactly-once delivery. Payment never duplicates even if network drops mid-request.</span>
-    </button>
-    <button class="scenario-btn" onclick="selectScenario('delivery', this)">
-      <span class="icon">🚚</span>
-      <span class="name">Delivery driver in tunnel</span>
-      <span class="desc">Ordered execution. Accept → pickup → deliver always syncs in correct sequence.</span>
-    </button>
-    <button class="scenario-btn" onclick="selectScenario('chat', this)">
-      <span class="icon">💬</span>
-      <span class="name">Chat app offline</span>
-      <span class="desc">Optimistic UI + deduplication. Messages appear instantly, never send twice.</span>
-    </button>
-    <button class="scenario-btn" onclick="selectScenario('ai', this)">
-      <span class="icon">🤖</span>
-      <span class="name">AI app failover</span>
-      <span class="desc">Endpoint failover. When OpenAI fails, switches to backup provider automatically.</span>
-    </button>
-  </div>
+  <div class="section-label">Choose a scenario — all 8 industries</div>
+  <div class="scenarios" id="scenario-grid"></div>
 
-  <!-- Demo panel -->
   <div class="demo-panel">
     <div class="panel-header">
-      <div class="panel-dots">
-        <div class="dot dot-r"></div>
-        <div class="dot dot-y"></div>
-        <div class="dot dot-g"></div>
-      </div>
-      <span class="panel-title" id="panel-title">novixo-engine — payment scenario</span>
-      <div class="network-indicator net-STABLE" id="net-indicator">STABLE</div>
+      <div class="panel-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+      <span class="panel-title" id="panel-title">novixo-engine — select a scenario</span>
+      <div class="net-badge nb-STABLE" id="net-badge">STABLE</div>
     </div>
-
-    <!-- Network state controls -->
     <div class="network-bar">
-      <span class="network-label">Network:</span>
-      <button class="state-btn active" data-state="STABLE"   onclick="setNetwork('STABLE',   this)">🟢 STABLE</button>
-      <button class="state-btn"        data-state="DEGRADED" onclick="setNetwork('DEGRADED', this)">🟡 DEGRADED</button>
-      <button class="state-btn"        data-state="UNSTABLE" onclick="setNetwork('UNSTABLE', this)">🔴 UNSTABLE</button>
-      <button class="state-btn"        data-state="OFFLINE"  onclick="setNetwork('OFFLINE',  this)">⚫ OFFLINE</button>
+      <span class="net-label">Network:</span>
+      <button class="state-btn active" data-s="STABLE"   id="nb-stable">STABLE</button>
+      <button class="state-btn"        data-s="DEGRADED" id="nb-degraded">DEGRADED</button>
+      <button class="state-btn"        data-s="UNSTABLE" id="nb-unstable">UNSTABLE</button>
+      <button class="state-btn"        data-s="OFFLINE"  id="nb-offline">OFFLINE</button>
     </div>
-
-    <!-- Terminal output -->
-    <div class="terminal" id="terminal">
-      <div class="log-line">
-        <span class="log-time">00:00:00</span>
-        <span class="log-tag tag-info">INFO</span>
-        <span class="log-msg">Novixo Engine ready. Select a scenario and tap "Run Demo".</span>
-      </div>
-    </div>
-
-    <!-- Queue visualizer -->
+    <div class="terminal" id="terminal"></div>
     <div class="queue-viz">
       <span class="queue-label">Queue:</span>
-      <div class="queue-items" id="queue-items">
-        <span class="queue-empty">empty</span>
-      </div>
+      <div class="q-items" id="q-items"></div>
     </div>
-
-    <!-- Actions -->
     <div class="panel-footer">
-      <button class="btn btn-primary" id="run-btn" onclick="runDemo()">
-        ▶ Run Demo
-      </button>
-      <button class="btn btn-secondary" onclick="clearDemo()">↺ Reset</button>
-      <button class="btn btn-ghost" id="copy-output-btn" onclick="copyOutput()">⎘ Copy Output</button>
+      <button class="btn btn-primary" id="run-btn">Test Smart Retry Engine</button>
+      <button class="btn btn-secondary" id="reset-btn">Reset</button>
+      <button class="btn btn-ghost" id="copy-btn">Copy Output</button>
     </div>
   </div>
 
-  <!-- API Mode -->
-  <div class="section-title">API Mode</div>
+  <div class="section-label">API Mode</div>
   <div class="api-section">
     <div class="api-header">
       <span class="api-method">GET</span>
-      <span class="api-url">/api/run?scenario=payment&network=OFFLINE</span>
+      <span class="api-url">/api/run?scenario=payment&amp;network=OFFLINE</span>
     </div>
     <div class="api-body">
-      <p style="color:var(--muted);font-size:13px;margin-bottom:16px;">
-        Test Novixo Engine scenarios programmatically. Pass any scenario and network state as query params.
-      </p>
-
-      <div style="margin-bottom:16px;">
-        <div class="section-title" style="margin-bottom:8px;">Example request</div>
-        <div class="code-block" id="api-curl">curl "https://novixo-demo.novixotech.com/api/run?scenario=payment&network=OFFLINE"
-<button class="copy-btn" onclick="copyCode('api-curl', this)">copy</button></div>
-      </div>
-
-      <div>
-        <div class="section-title" style="margin-bottom:8px;">Example response</div>
-        <div class="code-block" id="api-response">{
+      <p style="color:var(--muted);font-size:13px;margin-bottom:14px">Test programmatically. Pass any scenario and network state.</p>
+      <div class="code-block" id="curl-block">curl "https://novixo-demo.vercel.app/api/run?scenario=payment&network=OFFLINE"
+<button class="copy-btn" id="curl-copy-btn">copy</button></div>
+      <div class="code-block" id="resp-block">{
   "scenario": "payment",
   "network": "OFFLINE",
   "events": [
-    { "time": "00:00:01", "level": "INFO",    "event": "ITEM_QUEUED",  "message": "Payment queued — HIGH priority — OFFLINE" },
-    { "time": "00:00:02", "level": "WARN",    "event": "ITEM_SKIPPED", "message": "Offline — stored in encrypted queue" },
-    { "time": "00:00:05", "level": "INFO",    "event": "NETWORK_CHANGED", "message": "Network: OFFLINE → STABLE" },
-    { "time": "00:00:06", "level": "SUCCESS", "event": "ITEM_SYNCED",  "message": "Payment synced — idempotency confirmed ✓" }
+    {"time":"00:00:01","level":"INFO","event":"ITEM_QUEUED","message":"Payment queued - HIGH - OFFLINE"},
+    {"time":"00:00:02","level":"WARN","event":"ITEM_SKIPPED","message":"Stored in encrypted queue"},
+    {"time":"00:00:05","level":"INFO","event":"NETWORK_CHANGED","message":"OFFLINE to STABLE"},
+    {"time":"00:00:06","level":"SUCCESS","event":"ITEM_SYNCED","message":"Payment synced - idempotency confirmed"}
   ],
   "queueSize": 0,
   "synced": 1,
   "duplicatesBlocked": 0
 }
-<button class="copy-btn" onclick="copyCode('api-response', this)">copy</button></div>
-      </div>
-
-      <div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap;">
-        <button class="btn btn-secondary" onclick="showApiScenario('payment')">payment</button>
-        <button class="btn btn-secondary" onclick="showApiScenario('delivery')">delivery</button>
-        <button class="btn btn-secondary" onclick="showApiScenario('chat')">chat</button>
-        <button class="btn btn-secondary" onclick="showApiScenario('ai')">ai-failover</button>
-      </div>
+<button class="copy-btn" id="resp-copy-btn">copy</button></div>
+      <div id="api-scenario-btns" style="display:flex;gap:8px;flex-wrap:wrap"></div>
     </div>
   </div>
 
+  <div class="section-label">Who It Works For</div>
+  <div class="table-wrap">
+    <table class="ind-table">
+      <thead>
+        <tr><th>Industry</th><th>Key Features</th><th>Without Novixo</th><th>With Novixo</th></tr>
+      </thead>
+      <tbody id="ind-tbody"></tbody>
+    </table>
+  </div>
+
+  <p style="text-align:center;color:var(--muted);font-size:13px;margin-bottom:40px">
+    Built with <a href="https://www.npmjs.com/package/novixo-engine" target="_blank" style="color:var(--accent)">novixo-engine</a>
+  </p>
 </div>
 
-<!-- Footer -->
 <footer>
   <div class="container">
     <p>
-      Built by <a href="https://github.com/NovixoTech" target="_blank">NovixoTech</a> ·
-      <a href="https://www.npmjs.com/package/novixo-engine" target="_blank">npm</a> ·
-      <a href="https://github.com/NovixoTech/novixo-engine" target="_blank">GitHub</a>
+      Built by <a href="https://github.com/NovixoTech" target="_blank">NovixoTech</a>
+      &nbsp;·&nbsp; <a href="https://www.npmjs.com/package/novixo-engine" target="_blank">npm</a>
+      &nbsp;·&nbsp; <a href="https://github.com/NovixoTech/novixo-engine" target="_blank">GitHub</a>
+      &nbsp;·&nbsp; <a href="https://github.com/NovixoTech/novixo-engine#readme" target="_blank">Docs</a>
     </p>
   </div>
 </footer>
 
 <script>
-  // ── State ──────────────────────────────────────────
+var SCENARIOS = [
+  {id:"payment",  icon:"🏦", name:"Payment - Fintech",    desc:"Exactly-once delivery. Never charged twice."},
+  {id:"delivery", icon:"🚚", name:"Delivery - Driver",    desc:"Ordered sync. Accept to pickup to deliver."},
+  {id:"chat",     icon:"💬", name:"Chat - Offline",       desc:"Optimistic UI + dedup. Instant, never duplicates."},
+  {id:"ai",       icon:"🤖", name:"AI App - Failover",    desc:"Auto-switches provider when OpenAI fails."},
+  {id:"health",   icon:"🏥", name:"Healthcare - Records", desc:"AES-256 encrypted queue. HIPAA-ready storage."},
+  {id:"edtech",   icon:"🎓", name:"EdTech - Student",     desc:"Quiz submitted offline. Syncs when connected."},
+  {id:"ecom",     icon:"🛒", name:"E-commerce - Cart",    desc:"Instant cart UI, no duplicate orders."},
+  {id:"field",    icon:"🌍", name:"Field / Remote Apps",  desc:"Full offline-first for no-signal environments."}
+];
 
-  let currentScenario = 'payment';
-  let currentNetwork  = 'STABLE';
-  let isRunning       = false;
-  let totalSynced     = 0;
-  let totalQueued     = 0;
-  let totalBlocked    = 0;
-  let queueItems      = [];
-  let outputLines     = [];
+var INDUSTRY_DATA = [
+  {name:"💬 Chat Apps",          feat:"Optimistic UI, Deduplication, Ordered execution",     bad:"Double messages, freezing on slow network",          good:"Instant UI, one message, silent sync"},
+  {name:"🏦 Fintech / Banking",  feat:"Transaction integrity, Encryption, Safe mode",        bad:"Duplicate payments, plain-text queue in DevTools",    good:"Exactly-once delivery, AES-256 encrypted queue"},
+  {name:"🚚 Delivery Apps",      feat:"Ordered execution, Flap guard, Low network mode",     bad:"Steps sync out of order, broken trip state",          good:"Always accept to pickup to deliver in sequence"},
+  {name:"🤖 AI-Powered Apps",    feat:"Response cache, Endpoint failover, Timeout",          bad:"AI API down = broken app, users see errors",          good:"Failover to backup, cached responses, zero downtime"},
+  {name:"🏥 Healthcare",         feat:"AES-256 encryption, Transaction integrity, Timeline", bad:"Patient data readable in DevTools",                   good:"Encrypted queue, audit log, tamper-proof"},
+  {name:"🎓 EdTech Apps",        feat:"Offline queue, Low network mode, Cache",              bad:"Quiz lost on bad connection, progress gone",           good:"Queued offline, synced when connected, nothing lost"},
+  {name:"🛒 E-commerce",         feat:"Optimistic UI, Deduplication, Conflict resolution",   bad:"Double orders, frozen cart on slow network",           good:"Instant cart update, one order, auto-resolved"},
+  {name:"🌍 Field / Remote",     feat:"Full offline-first, Ordered execution, Sync timeline",bad:"No data saved without signal, field work lost",        good:"Everything queued locally, full sync on reconnect"}
+];
 
-  // ── Scenario definitions ──────────────────────────
-
-  const scenarios = {
-    payment: {
-      title: 'novixo-engine — payment scenario',
-      steps: (net) => [
-        { delay: 300,  level: 'info',    tag: 'INFO',    msg: '[NovixoEngine] Initialized ✓ | Encryption: ON | Transactions: ON' },
-        { delay: 600,  level: 'info',    tag: 'INFO',    msg: `Network state: ${net}` },
-        { delay: 1000, level: 'queue',   tag: 'QUEUE',   msg: 'sendTransaction() → Payment ₦5,000 to user_123', queue: { label: 'PAY-001', priority: 'high' } },
-        ...(net === 'OFFLINE' || net === 'UNSTABLE' ? [
-          { delay: 1400, level: 'warn',  tag: 'WARN',   msg: `${net} — Payment stored in AES-256 encrypted queue` },
-          { delay: 2000, level: 'warn',  tag: 'WARN',   msg: 'Idempotency key generated: txn_payment_a3f9x' },
-          { delay: 3500, level: 'info',  tag: 'INFO',   msg: 'Network: OFFLINE → STABLE — starting sync sweep' },
-          { delay: 4000, level: 'info',  tag: 'INFO',   msg: 'Retrying with idempotency key: txn_payment_a3f9x' },
-          { delay: 4800, level: 'success',tag:'SUCCESS', msg: '✓ Payment synced — server confirmed (idempotency verified)', synced: 'PAY-001' },
-          { delay: 5200, level: 'success',tag:'SUCCESS', msg: 'Result: Payment processed ONCE. Never duplicated. ✓' },
-        ] : [
-          { delay: 1400, level: 'info',   tag: 'INFO',   msg: 'Idempotency key: txn_payment_a3f9x' },
-          { delay: 1800, level: 'success',tag:'SUCCESS', msg: '✓ Payment synced immediately — HIGH priority', synced: 'PAY-001' },
-          { delay: 2200, level: 'info',   tag: 'INFO',   msg: 'Simulating duplicate tap...' },
-          { delay: 2600, level: 'warn',   tag: 'WARN',   msg: 'Duplicate detected — same idempotency key — BLOCKED', blocked: true },
-          { delay: 3000, level: 'success',tag:'SUCCESS', msg: 'Result: 1 payment processed. Duplicate blocked. ✓' },
-        ]),
-      ]
-    },
-
-    delivery: {
-      title: 'novixo-engine — delivery scenario',
-      steps: (net) => [
-        { delay: 300,  level: 'info',    tag: 'INFO',   msg: '[NovixoEngine] Initialized ✓ | OrderedExecution: ON' },
-        { delay: 600,  level: 'info',    tag: 'INFO',   msg: `Network state: ${net} — Driver enters tunnel` },
-        { delay: 1000, level: 'queue',   tag: 'QUEUE',  msg: 'Step 1: accept_order queued', queue: { label: 'ACCEPT', priority: 'high' } },
-        { delay: 1400, level: 'queue',   tag: 'QUEUE',  msg: 'Step 2: pickup queued (dependsOn: ACCEPT)', queue: { label: 'PICKUP', priority: 'high' } },
-        { delay: 1800, level: 'queue',   tag: 'QUEUE',  msg: 'Step 3: deliver queued (dependsOn: PICKUP)', queue: { label: 'DELIVER', priority: 'high' } },
-        { delay: 2400, level: 'warn',    tag: 'WARN',   msg: 'PICKUP waiting — ACCEPT not yet confirmed' },
-        { delay: 2800, level: 'warn',    tag: 'WARN',   msg: 'DELIVER waiting — PICKUP not yet confirmed' },
-        { delay: 3400, level: 'info',    tag: 'INFO',   msg: 'Network restored — syncing in dependency order...' },
-        { delay: 4000, level: 'success', tag: 'SUCCESS',msg: '✓ Step 1 synced: accept_order confirmed', synced: 'ACCEPT' },
-        { delay: 4600, level: 'success', tag: 'SUCCESS',msg: '✓ Step 2 synced: pickup confirmed (dependency met)', synced: 'PICKUP' },
-        { delay: 5200, level: 'success', tag: 'SUCCESS',msg: '✓ Step 3 synced: deliver confirmed (dependency met)', synced: 'DELIVER' },
-        { delay: 5600, level: 'success', tag: 'SUCCESS',msg: 'Result: All 3 steps synced in correct order. ✓' },
-      ]
-    },
-
-    chat: {
-      title: 'novixo-engine — chat scenario',
-      steps: (net) => [
-        { delay: 300,  level: 'info',    tag: 'INFO',   msg: '[NovixoEngine] Initialized ✓ | Dedupe: ON | OptimisticUI: ON' },
-        { delay: 600,  level: 'info',    tag: 'INFO',   msg: `Network state: ${net}` },
-        { delay: 1000, level: 'info',    tag: 'INFO',   msg: 'sendOptimistic() → "Hello!" — UI updated instantly ⚡' },
-        { delay: 1200, level: 'queue',   tag: 'QUEUE',  msg: 'Message queued — MEDIUM priority', queue: { label: 'MSG-001', priority: 'medium' } },
-        { delay: 1800, level: 'warn',    tag: 'WARN',   msg: 'User taps Send again (double tap)...' },
-        { delay: 2200, level: 'warn',    tag: 'WARN',   msg: 'DUPLICATE detected — fingerprint match — BLOCKED', blocked: true },
-        ...(net === 'OFFLINE' ? [
-          { delay: 2800, level: 'warn',  tag: 'WARN',   msg: 'Offline — message stored in IndexedDB queue' },
-          { delay: 4000, level: 'info',  tag: 'INFO',   msg: 'Network restored — syncing...' },
-          { delay: 4600, level: 'success',tag:'SUCCESS', msg: '✓ Message synced — UI confirmed "delivered"', synced: 'MSG-001' },
-        ] : [
-          { delay: 2800, level: 'success',tag:'SUCCESS', msg: '✓ Message synced — UI confirmed "delivered"', synced: 'MSG-001' },
-        ]),
-        { delay: 5200, level: 'success', tag: 'SUCCESS',msg: 'Result: 1 message sent. 1 duplicate blocked. ✓' },
-      ]
-    },
-
-    ai: {
-      title: 'novixo-engine — AI failover scenario',
-      steps: (net) => [
-        { delay: 300,  level: 'info',    tag: 'INFO',   msg: '[NovixoEngine] Initialized ✓ | Failover: 3 endpoints' },
-        { delay: 600,  level: 'info',    tag: 'INFO',   msg: 'Endpoints: [OpenAI, Groq, Gemini]' },
-        { delay: 1000, level: 'info',    tag: 'INFO',   msg: 'Sending AI request to primary: api.openai.com' },
-        { delay: 1600, level: 'warn',    tag: 'WARN',   msg: 'Primary failed — OpenAI returned 503 (overloaded)' },
-        { delay: 2000, level: 'queue',   tag: 'QUEUE',  msg: 'Failover → trying backup: api.groq.com', queue: { label: 'AI-REQ', priority: 'high' } },
-        { delay: 2600, level: 'warn',    tag: 'WARN',   msg: 'Backup timeout after 8000ms — trying fallback...' },
-        { delay: 3000, level: 'info',    tag: 'INFO',   msg: 'Failover → trying fallback: generativelanguage.googleapis.com' },
-        { delay: 3800, level: 'success', tag: 'SUCCESS',msg: '✓ Fallback succeeded — Gemini responded in 1.2s', synced: 'AI-REQ' },
-        { delay: 4200, level: 'info',    tag: 'INFO',   msg: 'Health check running on primary endpoint...' },
-        { delay: 5000, level: 'success', tag: 'SUCCESS',msg: '✓ Primary recovered — routing back to OpenAI' },
-        { delay: 5400, level: 'success', tag: 'SUCCESS',msg: 'Result: Zero downtime. User never saw an error. ✓' },
-      ]
+var STEPS = {
+  payment: function(net) {
+    var base = [
+      {d:300,  l:"info",  t:"INFO",  m:"[NovixoEngine] Initialized - Encryption: ON - Transactions: ON"},
+      {d:700,  l:"info",  t:"INFO",  m:"Network state: " + net},
+      {d:1100, l:"queue", t:"QUEUE", m:"sendTransaction() - Payment 5000 NGN - idempotency key: txn_pay_a3f9x", q:{label:"PAY-001", p:"high"}}
+    ];
+    if (net === "OFFLINE" || net === "UNSTABLE") {
+      return base.concat([
+        {d:1600, l:"warn",    t:"WARN",    m:net + " - Payment stored in AES-256 encrypted queue"},
+        {d:3500, l:"info",    t:"INFO",    m:"Network: " + net + " to STABLE - starting sync sweep"},
+        {d:4200, l:"success", t:"SUCCESS", m:"Payment synced - idempotency confirmed - never duplicated", s:"PAY-001"},
+        {d:4800, l:"success", t:"SUCCESS", m:"Result: 1 payment processed. Zero duplicates."}
+      ]);
     }
-  };
-
-  // ── Core functions ─────────────────────────────────
-
-  function selectScenario(name, btn) {
-    currentScenario = name;
-    document.querySelectorAll('.scenario-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    document.getElementById('panel-title').textContent = scenarios[name].title;
-    clearDemo();
-  }
-
-  function setNetwork(state, btn) {
-    currentNetwork = state;
-    document.querySelectorAll('.state-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-
-    const indicator = document.getElementById('net-indicator');
-    indicator.className = `network-indicator net-${state}`;
-    indicator.textContent = state;
-  }
-
-  async function runDemo() {
-    if (isRunning) return;
-    isRunning = true;
-
-    const btn = document.getElementById('run-btn');
-    btn.innerHTML = '<div class="spinner"></div> Running...';
-    btn.classList.add('running');
-    btn.disabled = true;
-
-    clearTerminal();
-    queueItems = [];
-    renderQueue();
-
-    const steps = scenarios[currentScenario].steps(currentNetwork);
-
-    for (const step of steps) {
-      await sleep(step.delay - (steps[steps.indexOf(step) - 1]?.delay ?? 0));
-
-      addLog(step.level, step.tag, step.msg);
-      outputLines.push(`[${getTime()}] [${step.tag}] ${step.msg}`);
-
-      if (step.queue) {
-        queueItems.push({ ...step.queue, status: 'pending' });
-        totalQueued++;
-        document.getElementById('stat-queued').textContent = totalQueued;
-        renderQueue();
-      }
-
-      if (step.synced) {
-        queueItems = queueItems.map(i =>
-          i.label === step.synced ? { ...i, status: 'synced' } : i
-        );
-        totalSynced++;
-        document.getElementById('stat-synced').textContent = totalSynced;
-        renderQueue();
-      }
-
-      if (step.blocked) {
-        totalBlocked++;
-        document.getElementById('stat-blocked').textContent = totalBlocked;
-      }
+    return base.concat([
+      {d:1500, l:"success", t:"SUCCESS", m:"Payment synced immediately - HIGH priority", s:"PAY-001"},
+      {d:2100, l:"info",    t:"INFO",    m:"Simulating duplicate tap..."},
+      {d:2500, l:"warn",    t:"WARN",    m:"DUPLICATE blocked - same idempotency key", b:true},
+      {d:3000, l:"success", t:"SUCCESS", m:"Result: 1 payment. 1 duplicate blocked."}
+    ]);
+  },
+  delivery: function(net) {
+    return [
+      {d:300,  l:"info",    t:"INFO",    m:"[NovixoEngine] Initialized - OrderedExecution: ON"},
+      {d:700,  l:"info",    t:"INFO",    m:"Network: " + net + " - Driver enters tunnel"},
+      {d:1100, l:"queue",   t:"QUEUE",   m:"Step 1: accept_order queued",  q:{label:"ACCEPT",  p:"high"}},
+      {d:1500, l:"queue",   t:"QUEUE",   m:"Step 2: pickup queued (dependsOn: ACCEPT)",  q:{label:"PICKUP",  p:"high"}},
+      {d:1900, l:"queue",   t:"QUEUE",   m:"Step 3: deliver queued (dependsOn: PICKUP)", q:{label:"DELIVER", p:"high"}},
+      {d:2400, l:"warn",    t:"WARN",    m:"PICKUP held - ACCEPT not yet confirmed"},
+      {d:2800, l:"warn",    t:"WARN",    m:"DELIVER held - PICKUP not yet confirmed"},
+      {d:3400, l:"info",    t:"INFO",    m:"Network restored - syncing in dependency order..."},
+      {d:4000, l:"success", t:"SUCCESS", m:"Step 1 synced: accept_order confirmed",       s:"ACCEPT"},
+      {d:4600, l:"success", t:"SUCCESS", m:"Step 2 synced: pickup confirmed (dep met)",   s:"PICKUP"},
+      {d:5200, l:"success", t:"SUCCESS", m:"Step 3 synced: deliver confirmed (dep met)",  s:"DELIVER"},
+      {d:5700, l:"success", t:"SUCCESS", m:"Result: All 3 steps in correct order."}
+    ];
+  },
+  chat: function(net) {
+    var base = [
+      {d:300,  l:"info",  t:"INFO",  m:"[NovixoEngine] Initialized - Dedupe: ON - OptimisticUI: ON"},
+      {d:700,  l:"info",  t:"INFO",  m:"Network: " + net},
+      {d:1100, l:"info",  t:"INFO",  m:"sendOptimistic() - Hello! - UI updated instantly"},
+      {d:1300, l:"queue", t:"QUEUE", m:"Message queued - MEDIUM priority", q:{label:"MSG-001", p:"medium"}},
+      {d:1900, l:"warn",  t:"WARN",  m:"User double-taps Send..."},
+      {d:2300, l:"warn",  t:"WARN",  m:"DUPLICATE blocked - fingerprint match", b:true}
+    ];
+    if (net === "OFFLINE") {
+      return base.concat([
+        {d:2900, l:"warn",    t:"WARN",    m:"Offline - stored in IndexedDB"},
+        {d:4200, l:"info",    t:"INFO",    m:"Network restored - syncing..."},
+        {d:4800, l:"success", t:"SUCCESS", m:"Message synced - UI shows delivered", s:"MSG-001"},
+        {d:5200, l:"success", t:"SUCCESS", m:"Result: 1 message sent. 1 duplicate blocked."}
+      ]);
     }
-
-    isRunning = false;
-    btn.innerHTML = '▶ Run Demo';
-    btn.classList.remove('running');
-    btn.disabled = false;
-  }
-
-  function clearDemo() {
-    clearTerminal();
-    queueItems = [];
-    outputLines = [];
-    renderQueue();
-    addLog('info', 'INFO', 'Novixo Engine ready. Select a scenario and tap "Run Demo".');
-  }
-
-  function clearTerminal() {
-    document.getElementById('terminal').innerHTML = '';
-    outputLines = [];
-  }
-
-  function addLog(level, tag, msg) {
-    const terminal = document.getElementById('terminal');
-    const line = document.createElement('div');
-    line.className = 'log-line';
-
-    const tagClass = {
-      info: 'tag-info', success: 'tag-success',
-      warn: 'tag-warn', error: 'tag-error', queue: 'tag-queue'
-    }[level] || 'tag-info';
-
-    line.innerHTML = `
-      <span class="log-time">${getTime()}</span>
-      <span class="log-tag ${tagClass}">${tag}</span>
-      <span class="log-msg">${msg}</span>
-    `;
-
-    terminal.appendChild(line);
-    terminal.scrollTop = terminal.scrollHeight;
-  }
-
-  function renderQueue() {
-    const container = document.getElementById('queue-items');
-    if (queueItems.length === 0) {
-      container.innerHTML = '<span class="queue-empty">empty</span>';
-      return;
+    return base.concat([
+      {d:2900, l:"success", t:"SUCCESS", m:"Message synced - UI shows delivered", s:"MSG-001"},
+      {d:3400, l:"success", t:"SUCCESS", m:"Result: 1 message sent. 1 duplicate blocked."}
+    ]);
+  },
+  ai: function(net) {
+    return [
+      {d:300,  l:"info",    t:"INFO",    m:"[NovixoEngine] Initialized - Failover: 3 endpoints"},
+      {d:700,  l:"info",    t:"INFO",    m:"Endpoints: [OpenAI, Groq, Gemini]"},
+      {d:1100, l:"info",    t:"INFO",    m:"Sending AI request to api.openai.com"},
+      {d:1700, l:"warn",    t:"WARN",    m:"Primary failed - OpenAI 503 (overloaded)"},
+      {d:2100, l:"queue",   t:"QUEUE",   m:"Failover - trying backup: api.groq.com", q:{label:"AI-REQ", p:"high"}},
+      {d:2700, l:"warn",    t:"WARN",    m:"Groq timeout after 8000ms - trying fallback..."},
+      {d:3100, l:"info",    t:"INFO",    m:"Failover - trying Gemini..."},
+      {d:3900, l:"success", t:"SUCCESS", m:"Gemini responded in 1.2s - user never saw an error", s:"AI-REQ"},
+      {d:4500, l:"info",    t:"INFO",    m:"Health check running on OpenAI..."},
+      {d:5300, l:"success", t:"SUCCESS", m:"OpenAI recovered - routing back to primary"},
+      {d:5700, l:"success", t:"SUCCESS", m:"Result: Zero downtime. Zero user-visible errors."}
+    ];
+  },
+  health: function(net) {
+    var base = [
+      {d:300,  l:"info",  t:"INFO",  m:"[NovixoEngine] Initialized - Encryption: ON (AES-256-GCM)"},
+      {d:700,  l:"info",  t:"INFO",  m:"Network: " + net + " - Healthcare worker in remote area"},
+      {d:1100, l:"queue", t:"QUEUE", m:"Patient record queued - HIGH priority", q:{label:"RECORD-1", p:"high"}},
+      {d:1600, l:"info",  t:"INFO",  m:"Encrypting payload with AES-256-GCM..."},
+      {d:2100, l:"success",t:"SUCCESS",m:"Record encrypted - DevTools shows only cipher text"},
+      {d:2600, l:"info",  t:"INFO",  m:"Audit timeline entry created"}
+    ];
+    if (net === "OFFLINE") {
+      return base.concat([
+        {d:3200, l:"warn",    t:"WARN",    m:"Offline - encrypted record stored safely"},
+        {d:4500, l:"info",    t:"INFO",    m:"Network restored - decrypting and syncing..."},
+        {d:5100, l:"success", t:"SUCCESS", m:"Patient record synced - audit log complete", s:"RECORD-1"},
+        {d:5600, l:"success", t:"SUCCESS", m:"Result: Encrypted at rest and in transit. Audit logged."}
+      ]);
     }
+    return base.concat([
+      {d:3200, l:"success", t:"SUCCESS", m:"Patient record synced - encrypted in transit", s:"RECORD-1"},
+      {d:3700, l:"success", t:"SUCCESS", m:"Result: Encrypted at rest and in transit. Audit logged."}
+    ]);
+  },
+  edtech: function(net) {
+    var base = [
+      {d:300,  l:"info",  t:"INFO",  m:"[NovixoEngine] Initialized - Cache: ON - LowNetwork: ON"},
+      {d:700,  l:"info",  t:"INFO",  m:"Network: " + net + " - Student submits quiz"},
+      {d:1100, l:"info",  t:"INFO",  m:"cacheFetch('/api/questions') - serving from cache instantly"},
+      {d:1600, l:"queue", t:"QUEUE", m:"Quiz submission queued - MEDIUM priority", q:{label:"QUIZ-1", p:"medium"}}
+    ];
+    if (net === "OFFLINE" || net === "UNSTABLE") {
+      return base.concat([
+        {d:2200, l:"warn",    t:"WARN",    m:net + " - Submission stored locally. Student sees Saved"},
+        {d:3800, l:"info",    t:"INFO",    m:"Network restored - syncing quiz..."},
+        {d:4400, l:"success", t:"SUCCESS", m:"Quiz submitted - progress saved", s:"QUIZ-1"},
+        {d:4900, l:"success", t:"SUCCESS", m:"Result: Student progress never lost."}
+      ]);
+    }
+    return base.concat([
+      {d:2200, l:"success", t:"SUCCESS", m:"Quiz submitted immediately", s:"QUIZ-1"},
+      {d:2700, l:"info",    t:"INFO",    m:"Cache updated - next load will be instant"},
+      {d:3200, l:"success", t:"SUCCESS", m:"Result: Instant load and reliable submission."}
+    ]);
+  },
+  ecom: function(net) {
+    var base = [
+      {d:300,  l:"info",  t:"INFO",  m:"[NovixoEngine] Initialized - OptimisticUI: ON - Dedupe: ON"},
+      {d:700,  l:"info",  t:"INFO",  m:"Network: " + net + " - User adds item to cart"},
+      {d:1100, l:"info",  t:"INFO",  m:"sendOptimistic() - Cart updated instantly in UI"},
+      {d:1400, l:"queue", t:"QUEUE", m:"add_to_cart queued - MEDIUM priority", q:{label:"CART-1", p:"medium"}},
+      {d:2000, l:"warn",  t:"WARN",  m:"User taps Add again (impatient)..."},
+      {d:2400, l:"warn",  t:"WARN",  m:"DUPLICATE blocked - same item same user 3s window", b:true}
+    ];
+    if (net === "OFFLINE") {
+      return base.concat([
+        {d:3000, l:"warn",    t:"WARN",    m:"Offline - cart action queued safely"},
+        {d:4200, l:"info",    t:"INFO",    m:"Network restored - syncing cart..."},
+        {d:4800, l:"success", t:"SUCCESS", m:"Cart synced - 1 item added no duplicate", s:"CART-1"},
+        {d:5200, l:"success", t:"SUCCESS", m:"Result: Instant UI. 1 order. Zero duplicates."}
+      ]);
+    }
+    return base.concat([
+      {d:3000, l:"success", t:"SUCCESS", m:"Cart synced - 1 item no duplicate", s:"CART-1"},
+      {d:3500, l:"success", t:"SUCCESS", m:"Result: Instant UI. 1 order. Zero duplicates."}
+    ]);
+  },
+  field: function(net) {
+    return [
+      {d:300,  l:"info",    t:"INFO",    m:"[NovixoEngine] Initialized - OfflineFirst: ON - OrderedExecution: ON"},
+      {d:700,  l:"info",    t:"INFO",    m:"Field worker in remote area - no signal"},
+      {d:1100, l:"queue",   t:"QUEUE",   m:"Site inspection logged - HIGH priority",   q:{label:"INSPECT", p:"high"}},
+      {d:1600, l:"queue",   t:"QUEUE",   m:"Photo upload queued - MEDIUM priority",    q:{label:"PHOTO",   p:"medium"}},
+      {d:2100, l:"queue",   t:"QUEUE",   m:"Report submitted - LOW priority",          q:{label:"REPORT",  p:"low"}},
+      {d:2600, l:"info",    t:"INFO",    m:"All 3 actions safely stored in IndexedDB"},
+      {d:3200, l:"info",    t:"INFO",    m:"Worker drives back - network returns..."},
+      {d:3800, l:"info",    t:"INFO",    m:"Flap guard: waiting 3s for stable connection..."},
+      {d:4600, l:"success", t:"SUCCESS", m:"Network stable - syncing HIGH priority first"},
+      {d:5000, l:"success", t:"SUCCESS", m:"INSPECT synced",  s:"INSPECT"},
+      {d:5400, l:"success", t:"SUCCESS", m:"PHOTO synced",    s:"PHOTO"},
+      {d:5800, l:"success", t:"SUCCESS", m:"REPORT synced",   s:"REPORT"},
+      {d:6200, l:"success", t:"SUCCESS", m:"Result: 3 actions in priority order. Nothing lost."}
+    ];
+  }
+};
 
-    container.innerHTML = queueItems.map(item => {
-      const cls = item.status === 'synced'
-        ? 'item-synced'
-        : { high: 'item-high', medium: 'item-medium', low: 'item-low' }[item.priority];
-      return `<span class="queue-item ${cls}">${item.label}</span>`;
-    }).join('');
+var curScenario = "payment";
+var curNetwork  = "STABLE";
+var running     = false;
+var totSynced=0, totQueued=0, totBlocked=0, totRuns=0;
+var qItems=[], outLines=[];
+
+function init() {
+  buildGrid();
+  buildTable();
+  buildApiBtns();
+  addLog("info","INFO","Novixo Engine v3.0.0 ready. Select a scenario and tap Run.");
+  document.getElementById("run-btn").onclick    = runDemo;
+  document.getElementById("reset-btn").onclick  = resetDemo;
+  document.getElementById("copy-btn").onclick   = copyOutput;
+  document.getElementById("install-btn").onclick = copyInstall;
+  document.getElementById("curl-copy-btn").onclick = function(){ copyText(document.getElementById("curl-block").innerText.replace("copy","").trim(), this); };
+  document.getElementById("resp-copy-btn").onclick = function(){ copyText(document.getElementById("resp-block").innerText.replace("copy","").trim(), this); };
+  document.getElementById("nb-stable").onclick   = function(){ setNet("STABLE",   this); };
+  document.getElementById("nb-degraded").onclick = function(){ setNet("DEGRADED", this); };
+  document.getElementById("nb-unstable").onclick = function(){ setNet("UNSTABLE", this); };
+  document.getElementById("nb-offline").onclick  = function(){ setNet("OFFLINE",  this); };
+}
+
+function buildGrid() {
+  var g = document.getElementById("scenario-grid");
+  var html = "";
+  for (var i=0; i<SCENARIOS.length; i++) {
+    var s = SCENARIOS[i];
+    html += '<button class="scenario-btn' + (i===0?" active":"") + '" data-id="' + s.id + '">';
+    html += '<span class="s-icon">' + s.icon + '</span>';
+    html += '<span class="s-name">' + s.name + '</span>';
+    html += '<span class="s-desc">' + s.desc + '</span>';
+    html += '</button>';
+  }
+  g.innerHTML = html;
+  var btns = g.querySelectorAll(".scenario-btn");
+  for (var j=0; j<btns.length; j++) {
+    btns[j].onclick = (function(btn) {
+      return function() { selectScenario(btn.getAttribute("data-id"), btn); };
+    })(btns[j]);
+  }
+}
+
+function buildTable() {
+  var tbody = document.getElementById("ind-tbody");
+  var html = "";
+  for (var i=0; i<INDUSTRY_DATA.length; i++) {
+    var r = INDUSTRY_DATA[i];
+    html += "<tr>";
+    html += "<td class='ind-name'>" + r.name + "</td>";
+    html += "<td class='ind-feat'>" + r.feat + "</td>";
+    html += "<td class='ind-bad'>No: " + r.bad + "</td>";
+    html += "<td class='ind-good'>Yes: " + r.good + "</td>";
+    html += "</tr>";
+  }
+  tbody.innerHTML = html;
+}
+
+function buildApiBtns() {
+  var c = document.getElementById("api-scenario-btns");
+  var html = "";
+  for (var i=0; i<SCENARIOS.length; i++) {
+    var s = SCENARIOS[i];
+    html += '<button class="btn btn-secondary" data-id="' + s.id + '">' + s.icon + " " + s.id + '</button>';
+  }
+  c.innerHTML = html;
+  var btns = c.querySelectorAll("button");
+  for (var j=0; j<btns.length; j++) {
+    btns[j].onclick = (function(btn) {
+      return function() {
+        var id = btn.getAttribute("data-id");
+        document.getElementById("curl-block").innerHTML = 'curl "https://novixo-demo.vercel.app/api/run?scenario=' + id + '&network=OFFLINE"\n<button class="copy-btn" id="curl-copy-btn">copy</button>';
+        document.getElementById("curl-copy-btn").onclick = function(){ copyText(document.getElementById("curl-block").innerText.replace("copy","").trim(), this); };
+      };
+    })(btns[j]);
+  }
+}
+
+function selectScenario(id, btn) {
+  curScenario = id;
+  var btns = document.querySelectorAll(".scenario-btn");
+  for (var i=0; i<btns.length; i++) btns[i].classList.remove("active");
+  btn.classList.add("active");
+  var s = null;
+  for (var j=0; j<SCENARIOS.length; j++) { if (SCENARIOS[j].id===id) { s=SCENARIOS[j]; break; } }
+  document.getElementById("panel-title").textContent = "novixo-engine - " + s.name.toLowerCase();
+  resetDemo();
+}
+
+function setNet(state, btn) {
+  curNetwork = state;
+  var btns = document.querySelectorAll(".state-btn");
+  for (var i=0; i<btns.length; i++) btns[i].classList.remove("active");
+  btn.classList.add("active");
+  var badge = document.getElementById("net-badge");
+  badge.className = "net-badge nb-" + state;
+  badge.textContent = state;
+}
+
+function sleep(ms) { return new Promise(function(r){ setTimeout(r, Math.max(ms,50)); }); }
+
+function getTime() { return new Date().toLocaleTimeString("en",{hour12:false}); }
+
+async function runDemo() {
+  if (running) return;
+  running = true;
+  var btn = document.getElementById("run-btn");
+  btn.innerHTML = '<div class="spinner"></div> Running...';
+  btn.disabled = true;
+  clearTerminal();
+  qItems = []; outLines = [];
+  renderQueue();
+
+  var stepFn = STEPS[curScenario];
+  if (!stepFn) { running=false; btn.innerHTML="Test Smart Retry Engine"; btn.disabled=false; return; }
+  var steps = stepFn(curNetwork);
+  var prev = 0;
+
+  for (var i=0; i<steps.length; i++) {
+    var step = steps[i];
+    await sleep(step.d - prev);
+    prev = step.d;
+    addLog(step.l, step.t, step.m);
+    outLines.push("[" + getTime() + "] [" + step.t + "] " + step.m);
+    if (step.q) {
+      qItems.push({label:step.q.label, p:step.q.p, status:"pending"});
+      totQueued++;
+      document.getElementById("st-queued").textContent = totQueued;
+      renderQueue();
+    }
+    if (step.s) {
+      for (var k=0; k<qItems.length; k++) { if (qItems[k].label===step.s) qItems[k].status="synced"; }
+      totSynced++;
+      document.getElementById("st-synced").textContent = totSynced;
+      renderQueue();
+    }
+    if (step.b) {
+      totBlocked++;
+      document.getElementById("st-blocked").textContent = totBlocked;
+    }
   }
 
-  // ── Utility ────────────────────────────────────────
+  totRuns++;
+  document.getElementById("st-runs").textContent = totRuns;
+  running = false;
+  btn.innerHTML = "Test Smart Retry Engine";
+  btn.disabled = false;
+}
 
-  function sleep(ms) {
-    return new Promise(r => setTimeout(r, Math.max(ms, 0)));
-  }
+function clearTerminal() {
+  document.getElementById("terminal").innerHTML = "";
+  outLines = [];
+}
 
-  function getTime() {
-    return new Date().toLocaleTimeString('en', { hour12: false });
-  }
+function addLog(level, tag, msg) {
+  var t = document.getElementById("terminal");
+  var line = document.createElement("div");
+  line.className = "log-line";
+  var tagClass = {info:"t-info",success:"t-success",warn:"t-warn",error:"t-error",queue:"t-queue"}[level]||"t-info";
+  line.innerHTML = "<span class='log-time'>" + getTime() + "</span><span class='log-tag " + tagClass + "'>" + tag + "</span><span class='log-msg'>" + msg + "</span>";
+  t.appendChild(line);
+  t.scrollTop = t.scrollHeight;
+}
 
-  function copyInstall(btn) {
-    navigator.clipboard?.writeText('npm install novixo-engine');
-    btn.textContent = 'copied!';
-    setTimeout(() => btn.textContent = 'copy', 2000);
+function renderQueue() {
+  var c = document.getElementById("q-items");
+  if (!qItems.length) { c.innerHTML = "<span class='q-empty'>empty</span>"; return; }
+  var html = "";
+  for (var i=0; i<qItems.length; i++) {
+    var it = qItems[i];
+    var cls = it.status==="synced" ? "qi-synced" : ({high:"qi-high",medium:"qi-medium",low:"qi-low"}[it.p]||"qi-medium");
+    html += "<span class='q-item " + cls + "'>" + it.label + "</span>";
   }
+  c.innerHTML = html;
+}
 
-  function copyOutput() {
-    const text = outputLines.join('\n') || 'No output yet — run a demo first.';
-    navigator.clipboard?.writeText(text);
-    const btn = document.getElementById('copy-output-btn');
-    btn.textContent = '✓ Copied!';
-    setTimeout(() => btn.textContent = '⎘ Copy Output', 2000);
-  }
+function resetDemo() {
+  clearTerminal();
+  qItems=[]; outLines=[];
+  renderQueue();
+  addLog("info","INFO","Novixo Engine v3.0.0 ready. Select a scenario and tap Run.");
+}
 
-  function copyCode(id, btn) {
-    const el = document.getElementById(id);
-    const text = el.innerText.replace('copy', '').trim();
-    navigator.clipboard?.writeText(text);
-    btn.textContent = 'copied!';
-    btn.classList.add('copied');
-    setTimeout(() => { btn.textContent = 'copy'; btn.classList.remove('copied'); }, 2000);
-  }
+function copyOutput() {
+  var text = outLines.length ? outLines.join("\n") : "No output yet.";
+  navigator.clipboard && navigator.clipboard.writeText(text);
+  var btn = document.getElementById("copy-btn");
+  btn.textContent = "Copied!";
+  setTimeout(function(){ btn.textContent = "Copy Output"; }, 2000);
+}
 
-  function showApiScenario(name) {
-    const curlEl = document.getElementById('api-curl');
-    curlEl.innerHTML = `curl "https://novixo-demo.novixotech.com/api/run?scenario=${name}&network=OFFLINE"\n<button class="copy-btn" onclick="copyCode('api-curl', this)">copy</button>`;
-  }
+function copyInstall() {
+  navigator.clipboard && navigator.clipboard.writeText("npm install novixo-engine");
+  var btn = document.getElementById("install-btn");
+  btn.textContent = "copied!";
+  setTimeout(function(){ btn.textContent = "copy"; }, 2000);
+}
+
+function copyText(text, btn) {
+  navigator.clipboard && navigator.clipboard.writeText(text);
+  btn.textContent = "copied!"; btn.classList.add("copied");
+  setTimeout(function(){ btn.textContent = "copy"; btn.classList.remove("copied"); }, 2000);
+}
+
+window.onload = init;
 </script>
 </body>
 </html>
